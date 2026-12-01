@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Donor Management System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f4f4f4;
+  color: #333;
+}
+
+header {
+  background: #c62828;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+nav {
+  background: #333;
+  padding: 15px;
+  text-align: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 10px;
+  font-weight: bold;
+}
+
+section {
+  background: white;
+  margin: 20px auto;
+  padding: 20px;
+  max-width: 900px;
+  border-radius: 10px;
+}
+
+h2 {
+  color: #c62828;
+  text-align: center;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button {
+  background: #c62828;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  margin: 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #8e0000;
+}
+
+.donor-card {
+  background: #fff0f0;
+  border-left: 5px solid #c62828;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 5px;
+}
+
+.group-btn {
+  min-width: 65px;
+}
+
+#groupInfo {
+  margin-top: 15px;
+  padding: 15px;
+  background: #fff0f0;
+  border-radius: 5px;
+}
+
+footer {
+  background: #333;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Blood Donor Management System</h1>
+  <p>Donate Blood - Save Lives</p>
+</header>
+
+<nav>
+  <a href="#register">Register</a>
+  <a href="#donors">Donors</a>
+  <a href="#bloodGroups">Blood Groups</a>
+</nav>
+
+<!-- DONOR REGISTRATION -->
+
+<section id="register">
+  <h2>Become a Donor</h2>
+
+  <form id="donorForm">
+
+    <input type="text" id="name"
+    placeholder="Full Name" required>
+
+    <input type="number" id="age"
+    placeholder="Age" min="18" max="65" required>
+
+    <select id="bloodGroup" required>
+      <option value="">Select Blood Group</option>
+      <option>A+</option>
+      <option>A-</option>
+      <option>B+</option>
+      <option>B-</option>
+      <option>AB+</option>
+      <option>AB-</option>
+      <option>O+</option>
+      <option>O-</option>
+    </select>
+
+    <input type="text" id="city"
+    placeholder="City" required>
+
+    <input type="tel" id="phone"
+    placeholder="Phone Number"
+    pattern="[0-9]{10}" required>
+
+    <input type="email" id="email"
+    placeholder="Email">
+
+    <button type="submit">Register</button>
+
+    <p id="formMessage"></p>
+
+  </form>
+</section>
+
+<!-- DONOR LIST -->
+
+<section id="donors">
+  <h2>Our Donors</h2>
+
+  <input type="text" id="searchDonor"
+  placeholder="Search by name, group or city">
+
+  <div id="donorList"></div>
+</section>
+
+<!-- BLOOD GROUPS -->
+
+<section id="bloodGroups">
+  <h2>Blood Groups</h2>
+
+  <div id="groupButtons"></div>
+
+  <div id="groupInfo">
+    Select a blood group to see details.
+  </div>
+</section>
+
+<footer>
+  <p>Blood Donor Management System</p>
+  <p>Donate Blood | Save Lives</p>
+</footer>
+
+<script>
+
+// INITIAL DONOR DATA
+
+let donors = JSON.parse(localStorage.getItem("donors")) || [
+  {
+    name: "Arun Kumar",
+    age: 28,
+    bloodGroup: "O+",
+    city: "Chennai",
+    phone: "9876543210"
+  },
+  {
+    name: "Priya S",
+    age: 25,
+    bloodGroup: "A+",
+    city: "Madurai",
+    phone: "9123456780"
+  },
+  {
+    name: "Rahul M",
+    age: 32,
+    bloodGroup: "B-",
+    city: "Coimbatore",
+    phone: "9988776655"
+  }
+];
+
+localStorage.setItem("donors", JSON.stringify(donors));
+
+
+// DISPLAY DONORS
+
+function displayDonors(list = donors) {
+
+  const container = document.getElementById("donorList");
+
+  container.innerHTML = "";
+
+  if (list.length === 0) {
+    container.innerHTML = "<p>No donors found.</p>";
+    return;
+  }
+
+  list.forEach(d => {
+
+    const card = document.createElement("div");
+
+    card.className = "donor-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = d.name;
+
+    const details = [
+      "Blood Group: " + d.bloodGroup,
+      "Age: " + d.age,
+      "City: " + d.city,
+      "Phone: " + d.phone
+    ];
+
+    card.appendChild(heading);
+
+    details.forEach(item => {
+      const p = document.createElement("p");
+      p.textContent = item;
+      card.appendChild(p);
+    });
+
+    container.appendChild(card);
+
+  });
+}
+
+
+// SEARCH DONORS
+
+document.getElementById("searchDonor")
+.addEventListener("input", function(e) {
+
+  const q = e.target.value.toLowerCase();
+
+  const filtered = donors.filter(d =>
+    d.name.toLowerCase().includes(q) ||
+    d.bloodGroup.toLowerCase().includes(q) ||
+    d.city.toLowerCase().includes(q)
+  );
+
+  displayDonors(filtered);
+
+});
+
+
+// BLOOD GROUP INFORMATION
+
+const bloodGroups = {
+
+  "A+": {
+    canDonateTo: ["A+", "AB+"],
+    canReceiveFrom: ["A+", "A-", "O+", "O-"]
+  },
+
+  "A-": {
+    canDonateTo: ["A+", "A-", "AB+", "AB-"],
+    canReceiveFrom: ["A-", "O-"]
+  },
+
+  "B+": {
+    canDonateTo: ["B+", "AB+"],
+    canReceiveFrom: ["B+", "B-", "O+", "O-"]
+  },
+
+  "B-": {
+    canDonateTo: ["B+", "B-", "AB+", "AB-"],
+    canReceiveFrom: ["B-", "O-"]
+  },
+
+  "AB+": {
+    canDonateTo: ["AB+"],
+    canReceiveFrom: ["All groups"]
+  },
+
+  "AB-": {
+    canDonateTo: ["AB+", "AB-"],
+    canReceiveFrom: ["A-", "B-", "AB-", "O-"]
+  },
+
+  "O+": {
+    canDonateTo: ["A+", "B+", "AB+", "O+"],
+    canReceiveFrom: ["O+", "O-"]
+  },
+
+  "O-": {
+    canDonateTo: ["All groups"],
+    canReceiveFrom: ["O-"]
+  }
+
+};
+
+
+// CREATE BLOOD GROUP BUTTONS
+
+const groupButtons = document.getElementById("groupButtons");
+
+const groupInfo = document.getElementById("groupInfo");
+
+Object.keys(bloodGroups).forEach(group => {
+
+  const btn = document.createElement("button");
+
+  btn.textContent = group;
+
+  btn.className = "group-btn";
+
+  btn.addEventListener("click", () => {
+    showGroupInfo(group);
+  });
+
+  groupButtons.appendChild(btn);
+
+});
+
+
+// SHOW BLOOD GROUP DETAILS
+
+function showGroupInfo(group) {
+
+  const info = bloodGroups[group];
+
+  groupInfo.innerHTML = `
+    <h3>Blood Group ${group}</h3>
+
+    <p><strong>Can donate to:</strong>
+    ${info.canDonateTo.join(", ")}</p>
+
+    <p><strong>Can receive from:</strong>
+    ${info.canReceiveFrom.join(", ")}</p>
+  `;
+
+}
+
+
+// DONOR REGISTRATION FORM
+
+const form = document.getElementById("donorForm");
+
+const message = document.getElementById("formMessage");
+
+form.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  const donor = {
+
+    name: document.getElementById("name").value.trim(),
+
+    age: parseInt(document.getElementById("age").value),
+
+    bloodGroup: document.getElementById("bloodGroup").value,
+
+    city: document.getElementById("city").value.trim(),
+
+    phone: document.getElementById("phone").value.trim(),
+
+    email: document.getElementById("email").value.trim()
+
+  };
+
+
+  // AGE VALIDATION
+
+  if (donor.age < 18 || donor.age > 65) {
+
+    message.textContent =
+    "Donor age must be between 18 and 65.";
+
+    message.style.color = "red";
+
+    return;
+  }
+
+
+  // PHONE VALIDATION
+
+  if (!/^[0-9]{10}$/.test(donor.phone)) {
+
+    message.textContent =
+    "Enter a valid 10-digit phone number.";
+
+    message.style.color = "red";
+
+    return;
+  }
+
+
+  // SAVE DONOR
+
+  donors.push(donor);
+
+  localStorage.setItem("donors", JSON.stringify(donors));
+
+
+  // SUCCESS MESSAGE
+
+  message.textContent =
+  "Thank you! You are registered as a donor.";
+
+  message.style.color = "green";
+
+
+  form.reset();
+
+  displayDonors();
+
+});
+
+
+// INITIAL DISPLAY
+
+displayDonors();
+
+</script>
+
+</body>
+</html>
